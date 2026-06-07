@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chá de Casa Nova 🏡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f8f7f4;--bg3:#f1efe8;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e5e3dc;--border2:#ccc;
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-text:#085041;
+  --red:#dc2626;--radius:8px;--radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh}
+a{color:#185FA5;text-decoration:none}
+a:hover{text-decoration:underline}
+.header{background:var(--bg);border-bottom:1px solid var(--border);padding:16px 20px;position:sticky;top:0;z-index:100}
+.header-title{font-size:17px;font-weight:700}
+.header-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg);padding:0 20px}
+.tab{padding:12px 18px;font-size:14px;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-weight:500}
+.tab.active{color:var(--text);border-bottom-color:var(--text)}
+.panel{display:none;padding:20px;max-width:860px;margin:0 auto}
+.panel.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--bg);border-radius:var(--radius);padding:12px 14px;border:1px solid var(--border)}
+.stat-l{font-size:11px;color:var(--text2);margin-bottom:3px}
+.stat-v{font-size:22px;font-weight:700}
+.prog-label{font-size:12px;color:var(--text2);margin-bottom:6px}
+.prog-bar{height:6px;background:var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:10px;transition:width .4s}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.f-btn{padding:6px 13px;border-radius:20px;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s}
+.f-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.section{margin-bottom:16px;background:var(--bg);border-radius:var(--radius-lg);border:1px solid var(--border);overflow:hidden}
+.sec-title{font-size:13px;font-weight:600;color:var(--text2);padding:11px 16px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);font-size:14px;transition:background .1s}
+.row:last-child{border-bottom:none}
+.row.clickable{cursor:pointer}
+.row.clickable:hover{background:var(--bg2)}
+.row.bought .row-name{text-decoration:line-through;color:var(--text3)}
+.row-name{flex:1;color:var(--text);line-height:1.5}
+.row-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.chk{width:20px;height:20px;min-width:20px;border-radius:6px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--bg);flex-shrink:0}
+.chk.on{background:var(--green);border-color:var(--green)}
+.chk svg{display:none;width:12px;height:12px}
+.chk.on svg{display:block}
+.chk.owned-chk{background:var(--green-bg);border-color:#9FE1CB;cursor:default}
+.chk.owned-chk svg{display:block;color:var(--green-text)}
+.badge-collab{font-size:10px;padding:2px 8px;border-radius:20px;background:#EEEDFE;color:#3C3489;font-weight:500;white-space:nowrap}
+.badge-owned{font-size:10px;padding:2px 8px;border-radius:20px;background:var(--green-bg);color:var(--green-text);font-weight:500;white-space:nowrap}
+.buy-link{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border2);color:#185FA5;white-space:nowrap;background:var(--bg);display:inline-flex;align-items:center;gap:4px}
+.buy-link:hover{background:var(--bg2);text-decoration:none}
+.add-form{background:var(--bg2);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;border:1px solid var(--border);display:none}
+.add-form.open{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.form-full{margin-bottom:10px}
+.form-grid input,.form-grid select,.form-full input,.form-full select{width:100%;height:36px;padding:0 10px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg);color:var(--text);font-size:13px;outline:none}
+.form-grid input:focus,.form-full input:focus{border-color:#888}
+.form-actions{display:flex;gap:8px}
+.btn{height:36px;padding:0 16px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:500;transition:all .15s}
+.btn:hover{background:var(--bg2)}
+.btn-primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-primary:hover{opacity:.85}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.save-msg{font-size:12px;color:var(--green);font-weight:500}
+.admin-row{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.admin-row:last-child{border-bottom:none}
+.admin-row:hover{background:var(--bg2)}
+.admin-name{flex:1;color:var(--text);line-height:1.4}
+.edit-link{font-size:11px;color:var(--text2);cursor:pointer;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);white-space:nowrap}
+.edit-link:hover{background:var(--bg3)}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--red);opacity:.45;font-size:15px;padding:2px 4px}
+.del-btn:hover{opacity:1}
+.no-link{font-size:11px;color:var(--text3);font-style:italic}
+.pw-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:200}
+.pw-box{background:var(--bg);border-radius:var(--radius-lg);padding:28px;width:320px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.pw-box h3{font-size:16px;margin-bottom:6px}
+.pw-box p{font-size:13px;color:var(--text2);margin-bottom:16px}
+.pw-input{width:100%;height:42px;border:1px solid var(--border2);border-radius:var(--radius);padding:0 12px;font-size:16px;text-align:center;letter-spacing:3px;outline:none;margin-bottom:10px}
+.pw-input:focus{border-color:#888}
+.pw-error{font-size:12px;color:var(--red);margin-top:-6px;margin-bottom:8px;min-height:16px}
+.pw-actions{display:flex;flex-direction:column;gap:8px}
+.tip{font-size:12px;color:var(--text2);margin-bottom:14px;padding:10px 14px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);line-height:1.6}
+.empty{padding:30px;text-align:center;color:var(--text3);font-size:13px}
+.loading{padding:30px;text-align:center;color:var(--text3);font-size:13px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#ccc;display:inline-block;margin-right:6px}
+.sync-dot.ok{background:var(--green)}
+.sync-dot.err{background:var(--red)}
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr}
+  .panel{padding:12px}
+  .header{padding:12px 14px}
+  .row{font-size:13px;padding:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<div class="pw-overlay" id="pw-overlay">
+  <div class="pw-box">
+    <h3>🔒 Área administrativa</h3>
+    <p>Digite a senha para gerenciar a lista</p>
+    <input class="pw-input" type="password" id="pw-input" placeholder="••••••">
+    <div class="pw-error" id="pw-error"></div>
+    <div class="pw-actions">
+      <button class="btn btn-primary" onclick="checkPw()" style="justify-content:center">Entrar</button>
+      <button class="btn" onclick="goGuest()" style="justify-content:center">Ver lista de presentes</button>
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div class="header-title">🏡 Chá de Casa Nova</div>
+      <div class="header-sub">Lista de presentes</div>
+    </div>
+    <div style="display:flex;align-items:center;font-size:12px;color:var(--text3)">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span id="sync-label">conectando...</span>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab" id="tab-admin" onclick="switchTab('admin')">⚙️ Gerenciar</button>
+  <button class="tab active" id="tab-guest" onclick="switchTab('guest')">🎁 Lista de presentes</button>
+</div>
+
+<!-- ADMIN -->
+<div class="panel" id="panel-admin">
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="toggleAddForm()">+ Adicionar item</button>
+    <span class="save-msg" id="save-msg"></span>
+  </div>
+  <div class="add-form" id="add-form">
+    <div class="form-full">
+      <input type="text" id="new-name" placeholder="Nome do item (ex: Jogo de taças de vinho)">
+    </div>
+    <div class="form-grid">
+      <select id="new-section">
+        <option value="Cozinha">🍳 Cozinha</option>
+        <option value="Sala de estar e jantar">🛋️ Sala de estar e jantar</option>
+        <option value="Suíte">🛏️ Suíte</option>
+        <option value="Banheiros e lavabo">🚿 Banheiros e lavabo</option>
+        <option value="Lavanderia e utilidades">🧺 Lavanderia e utilidades</option>
+        <option value="Área gourmet e churrasqueira">🔥 Área gourmet e churrasqueira</option>
+        <option value="Pets">🐱 Pets</option>
+        <option value="Presentes coletivos">👥 Presentes coletivos</option>
+        <option value="Já têm — não precisam">✅ Já têm</option>
+      </select>
+      <select id="new-tier">
+        <option value="gift">Sugestão de presente</option>
+        <option value="collab">Presente coletivo</option>
+        <option value="owned">Já têm</option>
+      </select>
+      <input type="url" id="new-link" placeholder="Link para compra (opcional)">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveItem()">Salvar item</button>
+      <button class="btn" onclick="cancelForm()">Cancelar</button>
+    </div>
+  </div>
+  <div id="admin-list"><div class="loading">Carregando...</div></div>
+</div>
+
+<!-- GUEST -->
+<div class="panel active" id="panel-guest">
+  <div class="stats">
+    <div class="stat"><div class="stat-l">Sugestões</div><div class="stat-v" id="g-sug">—</div></div>
+    <div class="stat"><div class="stat-l">Já escolhidos</div><div class="stat-v" id="g-bought">—</div></div>
+    <div class="stat"><div class="stat-l">Disponíveis</div><div class="stat-v" id="g-left">—</div></div>
+  </div>
+  <p class="prog-label" id="g-prog-label"></p>
+  <div class="prog-bar"><div class="prog-fill" id="g-prog-fill" style="width:0%"></div></div>
+  <div class="tip">Clique em um item para marcá-lo como <strong>já escolhido</strong> — assim evitamos presentes duplicados. Itens com 🛒 têm link direto para a loja.</div>
+  <div class="filter-row">
+    <button class="f-btn active" onclick="gFilterFn(this,'all')">Todos</button>
+    <button class="f-btn" onclick="gFilterFn(this,'available')">Disponíveis</button>
+    <button class="f-btn" onclick="gFilterFn(this,'collab')">Coletivos</button>
+    <button class="f-btn" onclick="gFilterFn(this,'bought')">Já escolhidos</button>
+  </div>
+  <div id="guest-list"><div class="loading">Carregando...</div></div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBHL57_3V69IiDlffkA5LhXPf0rihBz0G4",
+  authDomain: "list-27a5f.firebaseapp.com",
+  projectId: "list-27a5f",
+  storageBucket: "list-27a5f.firebasestorage.app",
+  messagingSenderId: "1577856785",
+  appId: "1:1577856785:web:a6070977e525eb50bc66b0",
+  measurementId: "G-3ZM2G27MQG"
+};
+
+const ADMIN_PASSWORD = "casanova2025";
+
+const SEC_ORDER = [
+  'Cozinha','Sala de estar e jantar','Suíte','Banheiros e lavabo',
+  'Lavanderia e utilidades','Área gourmet e churrasqueira',
+  'Pets','Presentes coletivos','Já têm — não precisam'
+];
+const SEC_ICONS = {
+  'Cozinha':'🍳','Sala de estar e jantar':'🛋️','Suíte':'🛏️',
+  'Banheiros e lavabo':'🚿','Lavanderia e utilidades':'🧺',
+  'Área gourmet e churrasqueira':'🔥','Pets':'🐱',
+  'Presentes coletivos':'👥','Já têm — não precisam':'✅'
+};
+
+const DEFAULTS = [
+  {id:"c1",sec:"Cozinha",name:"Velas decorativas / kit aroma",tier:"gift",link:""},
+  {id:"c2",sec:"Cozinha",name:"Tábua de corte de madeira artesanal",tier:"gift",link:""},
+  {id:"c3",sec:"Cozinha",name:"Jogo de xícaras de chá / café",tier:"gift",link:""},
+  {id:"c4",sec:"Cozinha",name:"Jogo de pratos completo (6 pessoas)",tier:"gift",link:""},
+  {id:"c5",sec:"Cozinha",name:"Saladeira e travessas de servir",tier:"gift",link:""},
+  {id:"c6",sec:"Cozinha",name:"Conjunto de taças de vinho",tier:"gift",link:""},
+  {id:"c7",sec:"Cozinha",name:"Taças de espumante (jogo)",tier:"gift",link:""},
+  {id:"c8",sec:"Cozinha",name:"Potes herméticos de vidro (kit)",tier:"gift",link:""},
+  {id:"c9",sec:"Cozinha",name:"Jogo de bowls / cumbucas",tier:"gift",link:""},
+  {id:"c10",sec:"Cozinha",name:"Tábua de frios com petisqueira",tier:"gift",link:""},
+  {id:"c11",sec:"Cozinha",name:"Conjunto de facas de cozinha",tier:"gift",link:""},
+  {id:"c12",sec:"Cozinha",name:"Airfryer nova",tier:"gift",link:""},
+  {id:"c13",sec:"Cozinha",name:"Acessórios para churrasco (kit)",tier:"gift",link:""},
+  {id:"c14",sec:"Cozinha",name:"Porta-guardanapos + guardanapos de tecido",tier:"gift",link:""},
+  {id:"c15",sec:"Cozinha",name:"Jogo americano de tecido / rattan",tier:"gift",link:""},
+  {id:"c16",sec:"Cozinha",name:"Conjunto de tigelas esmaltadas",tier:"gift",link:""},
+  {id:"s1",sec:"Sala de estar e jantar",name:"Porta-retratos (kit)",tier:"gift",link:""},
+  {id:"s2",sec:"Sala de estar e jantar",name:"Conjunto de velas e castiçais",tier:"gift",link:""},
+  {id:"s3",sec:"Sala de estar e jantar",name:"Luminária de chão / abajur",tier:"gift",link:""},
+  {id:"s4",sec:"Sala de estar e jantar",name:"Cadeiras para sala de jantar (par)",tier:"gift",link:""},
+  {id:"s5",sec:"Sala de estar e jantar",name:"Incensário / difusor de ambiente",tier:"gift",link:""},
+  {id:"s6",sec:"Sala de estar e jantar",name:"Kit para lareira (suporte + pinça + pá)",tier:"gift",link:""},
+  {id:"s7",sec:"Sala de estar e jantar",name:"Bandeja decorativa de madeira",tier:"gift",link:""},
+  {id:"s8",sec:"Sala de estar e jantar",name:"Jogo de xícaras para visitas (porcelana)",tier:"gift",link:""},
+  {id:"q1",sec:"Suíte",name:"Difusor de ambiente para quarto",tier:"gift",link:""},
+  {id:"q2",sec:"Suíte",name:"Luminária de cabeceira (par)",tier:"gift",link:""},
+  {id:"q3",sec:"Suíte",name:"Kit de organização de gaveta / closet",tier:"gift",link:""},
+  {id:"q4",sec:"Suíte",name:"Jogo de cama extra (linho ou algodão egípcio)",tier:"gift",link:""},
+  {id:"q5",sec:"Suíte",name:"Edredom / duvet",tier:"gift",link:""},
+  {id:"q6",sec:"Suíte",name:"Sachê perfumado para guarda-roupa",tier:"gift",link:""},
+  {id:"b1",sec:"Banheiros e lavabo",name:"Difusor / aromatizador para lavabo",tier:"gift",link:""},
+  {id:"b2",sec:"Banheiros e lavabo",name:"Saboneteira e dispenser em cerâmica",tier:"gift",link:""},
+  {id:"b3",sec:"Banheiros e lavabo",name:"Espelho com moldura de madeira (lavabo)",tier:"gift",link:""},
+  {id:"b4",sec:"Banheiros e lavabo",name:"Porta-toalha de bancada",tier:"gift",link:""},
+  {id:"b5",sec:"Banheiros e lavabo",name:"Kit velas + fósforos longos (banho)",tier:"gift",link:""},
+  {id:"l1",sec:"Lavanderia e utilidades",name:"Rodo articulado",tier:"gift",link:""},
+  {id:"l2",sec:"Lavanderia e utilidades",name:"Escova para rejunte",tier:"gift",link:""},
+  {id:"l3",sec:"Lavanderia e utilidades",name:"Bacia dobrável",tier:"gift",link:""},
+  {id:"l4",sec:"Lavanderia e utilidades",name:"Balde dobrável",tier:"gift",link:""},
+  {id:"l5",sec:"Lavanderia e utilidades",name:"Cesto de roupa extra",tier:"gift",link:""},
+  {id:"l6",sec:"Lavanderia e utilidades",name:"Kit cabides de veludo",tier:"gift",link:""},
+  {id:"l7",sec:"Lavanderia e utilidades",name:"Escorredor de louça compacto",tier:"gift",link:""},
+  {id:"g1",sec:"Área gourmet e churrasqueira",name:"Jogo de copos long drink",tier:"gift",link:""},
+  {id:"g2",sec:"Área gourmet e churrasqueira",name:"Cadeiras dobráveis (par)",tier:"gift",link:""},
+  {id:"g3",sec:"Área gourmet e churrasqueira",name:"Suporte / rack para lenha decorativo",tier:"gift",link:""},
+  {id:"g4",sec:"Área gourmet e churrasqueira",name:"Avental de couro para churrasco",tier:"gift",link:""},
+  {id:"g5",sec:"Área gourmet e churrasqueira",name:"Tábua de madeira grande para carnes",tier:"gift",link:""},
+  {id:"p1",sec:"Pets",name:"Brinquedos para gatos (kit)",tier:"gift",link:""},
+  {id:"p2",sec:"Pets",name:"Fonte de água para gatos",tier:"gift",link:""},
+  {id:"p3",sec:"Pets",name:"Arranhador para gatos",tier:"gift",link:""},
+  {id:"p4",sec:"Pets",name:"Kit higiene felina (escova + cortador de unha)",tier:"gift",link:""},
+  {id:"p5",sec:"Pets",name:"Petiscos e snacks premium para gatos",tier:"gift",link:""},
+  {id:"col1",sec:"Presentes coletivos",name:"Purificador / filtro de água",tier:"collab",link:""},
+  {id:"col2",sec:"Presentes coletivos",name:"Aspirador vertical elétrico",tier:"collab",link:""},
+  {id:"col3",sec:"Presentes coletivos",name:"Jogo de jantar completo (porcelana fina)",tier:"collab",link:""},
+  {id:"col4",sec:"Presentes coletivos",name:"Máquina de café espresso",tier:"collab",link:""},
+  {id:"o1",sec:"Já têm — não precisam",name:"Geladeira",tier:"owned",link:""},
+  {id:"o2",sec:"Já têm — não precisam",name:"Cooktop + forno + micro-ondas",tier:"owned",link:""},
+  {id:"o3",sec:"Já têm — não precisam",name:"Cafeteira",tier:"owned",link:""},
+  {id:"o4",sec:"Já têm — não precisam",name:"Máquina de lavar",tier:"owned",link:""},
+  {id:"o5",sec:"Já têm — não precisam",name:"Aspirador robô",tier:"owned",link:""},
+  {id:"o6",sec:"Já têm — não precisam",name:"Batedeira",tier:"owned",link:""},
+  {id:"o7",sec:"Já têm — não precisam",name:"Sanduicheira",tier:"owned",link:""},
+  {id:"o8",sec:"Já têm — não precisam",name:"Jarra elétrica",tier:"owned",link:""},
+  {id:"o9",sec:"Já têm — não precisam",name:"Mini adega de vinho",tier:"owned",link:""},
+  {id:"o10",sec:"Já têm — não precisam",name:"Aparador de vidro",tier:"owned",link:""},
+  {id:"o11",sec:"Já têm — não precisam",name:"Estante(s)",tier:"owned",link:""},
+  {id:"o12",sec:"Já têm — não precisam",name:"Escrivaninha + cadeira de escritório",tier:"owned",link:""},
+  {id:"o13",sec:"Já têm — não precisam",name:"Camas de casal (2x)",tier:"owned",link:""},
+  {id:"o14",sec:"Já têm — não precisam",name:"Guarda-roupas (2x)",tier:"owned",link:""},
+  {id:"o15",sec:"Já têm — não precisam",name:"Sofá novo",tier:"owned",link:""},
+  {id:"o16",sec:"Já têm — não precisam",name:"Panelas (gama completa)",tier:"owned",link:""},
+  {id:"o17",sec:"Já têm — não precisam",name:"Talheres (3 jogos)",tier:"owned",link:""},
+  {id:"o18",sec:"Já têm — não precisam",name:"Ar condicionado",tier:"owned",link:""},
+  {id:"o19",sec:"Já têm — não precisam",name:"Smart TV",tier:"owned",link:""},
+];
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let items = [];
+let bought = new Set();
+let gCurrentFilter = 'all';
+let editingId = null;
+let adminUnlocked = false;
+
+const CHECK_SVG = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,6 5,9 10,3"/></svg>`;
+
+function syncStatus(ok) {
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-label');
+  dot.className = 'sync-dot ' + (ok ? 'ok' : 'err');
+  lbl.textContent = ok ? 'sincronizado' : 'sem conexão';
+}
+
+// ── FIREBASE: carregar itens ──────────────────────────
+async function loadItems() {
+  try {
+    const snap = await getDoc(doc(db, 'lista', 'itens'));
+    if (snap.exists() && snap.data().items) {
+      items = snap.data().items;
+    } else {
+      items = DEFAULTS.map(i => ({...i}));
+      await setDoc(doc(db, 'lista', 'itens'), { items });
+    }
+    syncStatus(true);
+  } catch(e) {
+    items = DEFAULTS.map(i => ({...i}));
+    syncStatus(false);
+  }
+}
+
+async function saveItems() {
+  try {
+    await setDoc(doc(db, 'lista', 'itens'), { items });
+    const m = document.getElementById('save-msg');
+    m.textContent = '✓ Salvo!';
+    setTimeout(() => m.textContent = '', 2500);
+    syncStatus(true);
+  } catch(e) {
+    syncStatus(false);
+    alert('Erro ao salvar. Verifique sua conexão.');
+  }
+}
+
+// ── FIREBASE: checks em tempo real ───────────────────
+function listenBought() {
+  onSnapshot(doc(db, 'lista', 'checks'), (snap) => {
+    if (snap.exists() && snap.data().bought) {
+      bought = new Set(snap.data().bought);
+    } else {
+      bought = new Set();
+    }
+    renderGuest();
+    syncStatus(true);
+  }, () => syncStatus(false));
+}
+
+async function toggleBought(id) {
+  if (bought.has(id)) bought.delete(id); else bought.add(id);
+  try {
+    await setDoc(doc(db, 'lista', 'checks'), { bought: [...bought] });
+  } catch(e) { syncStatus(false); }
+  renderGuest();
+}
+
+// ── AUTH ─────────────────────────────────────────────
+window.checkPw = function() {
+  const v = document.getElementById('pw-input').value;
+  if (v === ADMIN_PASSWORD) {
+    adminUnlocked = true;
+    document.getElementById('pw-overlay').style.display = 'none';
+    switchTab('admin');
+  } else {
+    document.getElementById('pw-error').textContent = 'Senha incorreta.';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+};
+window.goGuest = function() {
+  document.getElementById('pw-overlay').style.display = 'none';
+  switchTab('guest');
+};
+
+// ── TABS ─────────────────────────────────────────────
+window.switchTab = function(t) {
+  if (t === 'admin' && !adminUnlocked) {
+    document.getElementById('pw-overlay').style.display = 'flex';
+    document.getElementById('pw-input').focus();
+    return;
+  }
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  document.getElementById('panel-' + t).classList.add('active');
+  if (t === 'guest') renderGuest();
+  if (t === 'admin') renderAdmin();
+};
+
+// ── ADMIN ────────────────────────────────────────────
+window.toggleAddForm = function() {
+  editingId = null;
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-link').value = '';
+  document.getElementById('new-tier').value = 'gift';
+  document.getElementById('new-section').value = 'Cozinha';
+  document.getElementById('add-form').classList.toggle('open');
+};
+window.cancelForm = function() {
+  editingId = null;
+  document.getElementById('add-form').classList.remove('open');
+};
+window.openEdit = function(id) {
+  const it = items.find(i => i.id === id); if (!it) return;
+  editingId = id;
+  document.getElementById('new-name').value = it.name;
+  document.getElementById('new-tier').value = it.tier;
+  document.getElementById('new-link').value = it.link || '';
+  document.getElementById('new-section').value = it.sec;
+  document.getElementById('add-form').classList.add('open');
+  document.getElementById('new-name').focus();
+  document.getElementById('add-form').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+window.saveItem = async function() {
+  const name = document.getElementById('new-name').value.trim();
+  if (!name) return;
+  const it = {
+    id: editingId || ('u' + Date.now()),
+    sec: document.getElementById('new-section').value,
+    name,
+    tier: document.getElementById('new-tier').value,
+    link: document.getElementById('new-link').value.trim()
+  };
+  if (editingId) { const idx = items.findIndex(i => i.id === editingId); if (idx > -1) items[idx] = it; }
+  else items.push(it);
+  editingId = null;
+  document.getElementById('add-form').classList.remove('open');
+  await saveItems();
+  renderAdmin();
+};
+window.deleteItem = async function(id) {
+  if (!confirm('Remover este item?')) return;
+  items = items.filter(i => i.id !== id);
+  await saveItems();
+  renderAdmin();
+};
+
+function renderAdmin() {
+  const map = {};
+  SEC_ORDER.forEach(s => { const its = items.filter(i => i.sec === s); if (its.length) map[s] = its; });
+  const list = document.getElementById('admin-list');
+  list.innerHTML = '';
+  Object.entries(map).forEach(([sec, its]) => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    const rows = its.map(it => `
+      <div class="admin-row">
+        <span class="admin-name">${it.name}
+          ${it.tier==='owned'?'<span class="badge-owned" style="margin-left:6px;font-size:10px">Já têm</span>':''}
+          ${it.tier==='collab'?'<span class="badge-collab" style="margin-left:6px;font-size:10px">Coletivo</span>':''}
+        </span>
+        ${it.link ? `<a href="${it.link}" target="_blank" style="font-size:11px;white-space:nowrap">🔗 ver link</a>` : '<span class="no-link">sem link</span>'}
+        <button class="edit-link" onclick="openEdit('${it.id}')">✏️ Editar</button>
+        <button class="del-btn" onclick="deleteItem('${it.id}')" title="Remover">✕</button>
+      </div>`).join('');
+    div.innerHTML = `<div class="sec-title">${SEC_ICONS[sec]||'📦'} ${sec}</div>${rows}`;
+    list.appendChild(div);
+  });
+}
+
+// ── GUEST ────────────────────────────────────────────
+window.gFilterFn = function(btn, f) {
+  gCurrentFilter = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGuest();
+};
+
+function renderGuest() {
+  const f = gCurrentFilter;
+  const sugItems = items.filter(i => i.tier !== 'owned');
+  const boughtCount = sugItems.filter(i => bought.has(i.id)).length;
+  document.getElementById('g-sug').textContent = sugItems.length;
+  document.getElementById('g-bought').textContent = boughtCount;
+  document.getElementById('g-left').textContent = sugItems.length - boughtCount;
+  const pct = sugItems.length ? Math.round(boughtCount / sugItems.length * 100) : 0;
+  document.getElementById('g-prog-fill').style.width = pct + '%';
+  document.getElementById('g-prog-label').textContent = boughtCount + ' de ' + sugItems.length + ' presentes já escolhidos (' + pct + '%)';
+
+  const map = {};
+  SEC_ORDER.forEach(s => { const its = items.filter(i => i.sec === s); if (its.length) map[s] = its; });
+
+  const list = document.getElementById('guest-list');
+  list.innerHTML = '';
+  let total = 0;
+  Object.entries(map).forEach(([sec, its]) => {
+    const filtered = its.filter(it => {
+      if (it.tier === 'owned') return f === 'all';
+      if (f === 'all') return true;
+      if (f === 'available') return !bought.has(it.id);
+      if (f === 'bought') return bought.has(it.id);
+      if (f === 'collab') return it.tier === 'collab';
+      return true;
+    });
+    if (!filtered.length) return;
+    total += filtered.length;
+    const div = document.createElement('div');
+    div.className = 'section';
+    const rows = filtered.map(it => {
+      const isOwned = it.tier === 'owned';
+      const isBought = bought.has(it.id);
+      const clickable = !isOwned;
+      const chkClass = isOwned ? 'chk owned-chk' : ('chk' + (isBought ? ' on' : ''));
+      const badgeHtml = it.tier === 'collab' ? '<span class="badge-collab">Coletivo</span>' : it.tier === 'owned' ? '<span class="badge-owned">Já têm</span>' : '';
+      return `<div class="row${clickable ? ' clickable' : ''}${isBought ? ' bought' : ''}" ${clickable ? `onclick="toggleBoughtW('${it.id}')"` : ''}>
+        <div class="${chkClass}">${CHECK_SVG}</div>
+        <span class="row-name">${it.name}</span>
+        <div class="row-right">
+          ${badgeHtml}
+          ${it.link ? `<a class="buy-link" href="${it.link}" target="_blank" onclick="event.stopPropagation()">🛒 Ver onde comprar</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    div.innerHTML = `<div class="sec-title">${SEC_ICONS[sec]||'📦'} ${sec}</div>${rows}`;
+    list.appendChild(div);
+  });
+  if (!total) list.innerHTML = '<div class="empty">Nenhum item nesta categoria.</div>';
+}
+
+window.toggleBoughtW = function(id) { toggleBought(id); };
+
+// ── INIT ─────────────────────────────────────────────
+document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPw(); });
+
+(async () => {
+  await loadItems();
+  listenBought();
+  renderGuest();
+})();
+</script>
+</body>
+</html>
